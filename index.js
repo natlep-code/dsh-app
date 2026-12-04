@@ -14,12 +14,12 @@ async function save(s) {
   await writeFile(stateFile, JSON.stringify(s), { mode: 0o600 });
   await chmod(stateFile, 0o600);
 }
-async function github(path, method = 'GET', body) {
+async function github(path) {
   const { token } = await state();
   if (!token) throw new Error('GitHub non connecté. Appelle github_repo avec action="authorize" et le Client ID de la GitHub App.');
-  const r = await fetch(`https://api.github.com${path}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const r = await fetch(`https://api.github.com${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
   if (!r.ok) throw new Error(`GitHub API ${r.status}: ${await r.text()}`);
-  return r.status === 204 ? {} : r.json();
+  return r.json();
 }
 const exec = (command, args, cwd, env = process.env) => new Promise((ok, no) => {
   const p = spawn(command, args, { cwd, env, stdio: 'ignore' });
@@ -55,12 +55,24 @@ export function apply(ctx) {
       repository: { type: 'string', description: 'Nom complet owner/repo à cloner.' },
       destination: { type: 'string', description: 'Chemin local absolu du dossier de destination pour clone.' }
     },
+    output: {
+      schema: {
+        type: 'object', additionalProperties: true,
+        properties: {
+          connected: { type: 'boolean' }, pending: { type: 'boolean' }, message: { type: 'string' },
+          verification_uri: { type: 'string' }, user_code: { type: 'string' }, instruction: { type: 'string' },
+          retry_after_seconds: { type: 'number' }, repositories: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          cloned: { type: 'string' }, destination: { type: 'string' }, note: { type: 'string' }
+        }
+      },
+      render: (_args, value) => [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }]
+    },
     async execute(args) {
       if (args.action === 'authorize') return args.phase === 'complete' ? devicePoll() : deviceStart(args.client_id || (await state()).clientId);
       if (args.action === 'list') {
         const repos = await github('/user/repos?per_page=100&sort=updated&visibility=all');
         const filtered = args.query ? repos.filter(r => r.full_name.toLowerCase().includes(String(args.query).toLowerCase())) : repos;
-        return filtered.map(r => ({ name: r.full_name, private: r.private, description: r.description, clone_url: r.clone_url, default_branch: r.default_branch }));
+        return { repositories: filtered.map(r => ({ name: r.full_name, private: r.private, description: r.description, clone_url: r.clone_url, default_branch: r.default_branch })) };
       }
       if (args.action === 'clone') {
         if (!args.repository || !args.destination) throw new Error('Pour clone, indique repository (owner/repo) et destination absolue.');
