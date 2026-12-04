@@ -2,40 +2,27 @@
 
 Plugin DeepSeek Harness `dsh-github-repo-picker` et bot GitHub Actions. Aucun Personal Access Token, serveur, webhook ni déploiement n’est nécessaire.
 
-## Configuration initiale (une seule fois)
+## Configuration initiale
 
-### 1. Créer et installer la GitHub App
+Dans les paramètres de la GitHub App : active **Enable Device Flow**, garde **Webhook / Active** désactivé et récupère le **Client ID** (pas l’App ID). Pour le workflow Actions, l’app doit avoir **Repository permissions → Contents: Read and write**, être installée sur `natlep-code/dsh-app` et les secrets Actions `APP_ID` + `APP_PRIVATE_KEY` doivent être configurés.
 
-Ouvrez **GitHub → Settings → Developer settings → GitHub Apps → New GitHub App** et configurez :
+## Installer / mettre à jour le plugin
 
-- **GitHub App name** : le nom de votre choix.
-- **Homepage URL** : `https://github.com/natlep-code/dsh-app`.
-- **Webhook / Active** : désactivé (aucun serveur requis).
-- **Enable Device Flow** : activé (dans **General** de l’app, après sa création).
-- **Repository permissions → Contents** : **Read and write**.
-- **Where can this GitHub App be installed?** : votre choix.
-
-Créez l’app, copiez son **Client ID** (pour la connexion du plugin) et son **App ID** (pour le workflow). Dans **Install App**, installez l’app sur `natlep-code/dsh-app` et les dépôts voulus. Générez une clé privée uniquement pour le workflow Actions et téléchargez le fichier `.pem`.
-
-### 2. Ajouter les secrets du workflow
-
-Dans `natlep-code/dsh-app`, ouvrez **Settings → Secrets and variables → Actions → New repository secret** :
-
-| Nom | Valeur |
-|---|---|
-| `APP_ID` | L’App ID numérique |
-| `APP_PRIVATE_KEY` | Le contenu complet du fichier `.pem`, y compris les lignes `BEGIN` et `END` |
-
-Le bot fonctionne sur les push vers `main` ou peut être lancé via **Actions → DSH bot status → Run workflow**.
-
-## Installer et connecter le plugin (sans PAT)
-
-Dans l’interface DSH, choisis **Plugins → Ajouter un plugin** et colle l’URL du dépôt Git (pas l’URL `/tree/.../plugin`) :
-
-```text
-https://github.com/natlep-code/dsh-app.git
+```bash
+dsh plugin --profile tui add git+https://github.com/natlep-code/dsh-app.git
 ```
 
-Le manifeste du plugin est à la racine du dépôt. Au premier clic sur **Dépôt**, le plugin demande le **Client ID** de la GitHub App. Il le mémorise localement, puis lance Device Flow : saisis le code sur GitHub et autorise l’application. Aucun PAT ni clé privée n’est demandé au plugin.
+Remplace `tui` par le profil utilisé (`web`, `headless`, etc.), puis redémarre DSH. L’installation via git doit pointer sur le dépôt racine, pas sur `/tree/main/plugin`.
 
-Le plugin liste les dépôts accessibles, clone le dépôt sélectionné et l’active comme espace de travail. L’intégration UI et workspace dépend des points d’extension de la version de DeepSeek Harness installée.
+## Utiliser le plugin
+
+Dans DSH, demande à l’agent : **« Connecte GitHub avec ma GitHub App »**. Le plugin fournit l’outil `github_repo` :
+
+1. Il te demande le **Client ID** de l’app et retourne un code ainsi qu’un lien GitHub. Ouvre le lien, saisis le code et autorise l’app.
+2. Demande à l’agent de terminer l’autorisation quand tu as validé le code.
+3. Demande **« Liste mes dépôts GitHub »**.
+4. Demande **« Clone owner/repo dans /chemin/local »** en donnant un chemin absolu.
+
+L’outil `github_repo` prend les actions `authorize` (phases `start` puis `complete`), `list` (filtre facultatif `query`) et `clone` (`repository` et `destination`). Le clone utilise le jeton OAuth temporairement via Git askpass ; aucun PAT n’est requis ou écrit dans le dépôt. Après le clone, ouvre le dossier indiqué comme workspace DSH si le profil ne l’active pas automatiquement.
+
+Le bot GitHub Actions est distinct du plugin : il met à jour `BOT_STATUS.md` sur les push vers `main` avec l’identité de l’app.
