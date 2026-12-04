@@ -1,10 +1,10 @@
 {
   "name": "dsh-github-repo-picker",
-  "version": "0.1.0",
-  "private": false,
-  "description": "GitHub repository picker for DeepSeek Harness (DSH)",
+  "version": "0.1.1",
+  "description": "GitHub repository picker bundle for DeepSeek Harness",
   "type": "module",
+  "main": "index.js",
+  "files": ["index.js", "cordis.patch.yml"],
   "engines": { "node": ">=20" },
-  "scripts": { "start": "node index.js" },
-  "license": "MIT"
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
