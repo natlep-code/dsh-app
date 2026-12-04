@@ -1,0 +1,9 @@
+{
+  "id": "dsh-github-repo-picker",
+  "name": "GitHub Repo Picker",
+  "version": "0.1.0",
+  "description": "Select a GitHub repository and prepare it as the agent workspace.",
+  "main": "index.js",
+  "capabilities": ["ui.chat.input.trailing", "workspace.select", "filesystem", "process"],
+  "permissions": ["network:api.github.com", "filesystem:plugin-data", "workspace"]
+}
