@@ -1,0 +1,10 @@
+{
+  "name": "dsh-github-repo-picker",
+  "version": "0.1.0",
+  "private": false,
+  "description": "GitHub repository picker for DeepSeek Harness (DSH)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node index.js" },
+  "license": "MIT"
+}
