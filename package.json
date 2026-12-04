@@ -1,11 +1,14 @@
 {
   "name": "dsh-github-repo-picker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "GitHub repository tools for DeepSeek Harness, authenticated with GitHub App Device Flow",
   "type": "module",
   "main": "./index.js",
   "files": ["index.js", "cordis.patch.yml"],
-  "engines": { "node": ">=22" },
-  "peerDependencies": { "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1 <0.1.0" },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "peerDependencies": { "@deepseek-ai/dsh-tools": "^0.0.1-rc.1" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
