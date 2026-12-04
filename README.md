@@ -26,14 +26,16 @@ Dans `natlep-code/dsh-app`, ouvrez **Settings → Secrets and variables → Acti
 | `APP_ID` | L’App ID numérique |
 | `APP_PRIVATE_KEY` | Le contenu complet du fichier `.pem`, y compris les lignes `BEGIN` et `END` |
 
-Le bot est prêt : il fonctionne sur les push vers `main` ou peut être lancé via **Actions → DSH bot status → Run workflow**.
+Le bot fonctionne sur les push vers `main` ou peut être lancé via **Actions → DSH bot status → Run workflow**.
 
 ## Installer et connecter le plugin (sans PAT)
 
-```bash
-npx @deepseek-ai/dsh plugin add https://github.com/natlep-code/dsh-app/tree/main/plugin
+Dans l’interface DSH, choisis **Plugins → Ajouter un plugin** et colle l’URL du dépôt Git (pas l’URL `/tree/.../plugin`) :
+
+```text
+https://github.com/natlep-code/dsh-app.git
 ```
 
-Au premier clic sur **Dépôt**, le plugin demande le **Client ID** de la GitHub App. Il le mémorise localement. Il ouvre ensuite le Device Flow GitHub : vous saisissez le code affiché sur `github.com/login/device` et autorisez l’application. Le jeton OAuth est enregistré dans la configuration locale du plugin avec des permissions de fichier restreintes ; il n’est jamais commité ni transmis au workflow. La clé privée de l’app ne va pas dans le plugin.
+Le manifeste du plugin est à la racine du dépôt. Au premier clic sur **Dépôt**, le plugin demande le **Client ID** de la GitHub App. Il le mémorise localement, puis lance Device Flow : saisis le code sur GitHub et autorise l’application. Aucun PAT ni clé privée n’est demandé au plugin.
 
 Le plugin liste les dépôts accessibles, clone le dépôt sélectionné et l’active comme espace de travail. L’intégration UI et workspace dépend des points d’extension de la version de DeepSeek Harness installée.
