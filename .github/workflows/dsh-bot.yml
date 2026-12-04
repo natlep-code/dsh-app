@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   update-status:
-    if: github.actor != 'dsh-agent[bot]'
+    # Must match the installed App's actual bot login; otherwise every bot push re-triggers this job.
+    if: github.actor != 'deepseek-harness-plugin-app[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Create GitHub App token
